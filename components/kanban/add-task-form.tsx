@@ -104,7 +104,7 @@ export function AddTaskForm({
             </SheetDescription>
           </SheetHeader>
 
-          <div className="space-y-3 px-4 py-2">
+          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-2">
             <Input
               ref={inputRef}
               type="text"

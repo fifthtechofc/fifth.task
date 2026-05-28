@@ -130,3 +130,43 @@ export async function httpNotifyTaskAssigned(args: {
     inAppRpcError: inApp.error,
   }
 }
+
+export async function httpNotifyTaskCompleted(args: {
+  boardId: string
+  cardId: string
+  taskTitle: string
+  taskDescription?: string | null
+  creatorId: string
+  columnTitle: string
+  boardProjectSlug?: string
+}): Promise<{ ok: boolean; sent?: number; error?: string }> {
+  const { data: sessionData, error: sessionError } =
+    await supabase.auth.getSession()
+  if (sessionError || !sessionData.session?.access_token) {
+    return { ok: false, error: "Sem sessão." }
+  }
+
+  try {
+    const res = await fetch("/api/notifications/task-completed", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${sessionData.session.access_token}`,
+      },
+      body: JSON.stringify(args),
+    })
+    type JsonBody = { ok?: boolean; sent?: number; error?: string }
+    let body: JsonBody | null = null
+    try {
+      body = (await res.json()) as JsonBody
+    } catch {
+      body = null
+    }
+    if (!res.ok) {
+      return { ok: false, error: body?.error ?? res.statusText }
+    }
+    return { ok: true, sent: body?.sent ?? 0 }
+  } catch (e) {
+    return { ok: false, error: String(e) }
+  }
+}

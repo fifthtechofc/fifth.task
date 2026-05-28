@@ -495,7 +495,7 @@ export function FullScreenCalendar({
     )
   }
 
-  function renderCalendarCard(event: CalendarEventItem, compact = false) {
+  function _renderCalendarCard(event: CalendarEventItem, compact = false) {
     if (isTaskDeadlineEvent(event)) {
       return (
         <div
