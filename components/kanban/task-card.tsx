@@ -52,7 +52,7 @@ interface TaskCardProps {
 }
 
 const LONG_PRESS_DELAY_MS = 220
-const LONG_PRESS_MOVE_TOLERANCE = 8
+const LONG_PRESS_MOVE_TOLERANCE = 12
 
 function hexToRgba(hex: string, alpha: number) {
   const value = hex.replace("#", "")
@@ -212,6 +212,7 @@ export function TaskCard({
   const [isDeleteHovered, setIsDeleteHovered] = React.useState(false)
   const [isEditHovered, setIsEditHovered] = React.useState(false)
   const [openDetails, setOpenDetails] = React.useState(false)
+  const [openDeleteConfirm, setOpenDeleteConfirm] = React.useState(false)
   const [openComments, setOpenComments] = React.useState(false)
   const [unreadCount, setUnreadCount] = React.useState(0)
   const meIdRef = React.useRef<string>("")
@@ -239,6 +240,7 @@ export function TaskCard({
     startX: number
     startY: number
     dragging: boolean
+    pointerType: string
   } | null>(null)
   const suppressClickRef = React.useRef(false)
   const [isPointerDragging, setIsPointerDragging] = React.useState(false)
@@ -419,6 +421,7 @@ export function TaskCard({
             startX: clientX,
             startY: clientY,
             dragging: false,
+            pointerType: event.pointerType,
           }
 
           try {
@@ -428,13 +431,16 @@ export function TaskCard({
           }
 
           clearHoldTimer()
-          holdTimerRef.current = window.setTimeout(() => {
-            if (!pointerSessionRef.current) return
-            pointerSessionRef.current.dragging = true
-            setIsPointerDragging(true)
-            onDragStart()
-            onPointerDragMove(clientX, clientY)
-          }, LONG_PRESS_DELAY_MS)
+          // Mouse: drag starts on move (no delay needed). Touch/pen: long press.
+          if (event.pointerType !== "mouse") {
+            holdTimerRef.current = window.setTimeout(() => {
+              if (!pointerSessionRef.current) return
+              pointerSessionRef.current.dragging = true
+              setIsPointerDragging(true)
+              onDragStart()
+              onPointerDragMove(clientX, clientY)
+            }, LONG_PRESS_DELAY_MS)
+          }
         }}
         onPointerMove={(event) => {
           const session = pointerSessionRef.current
@@ -442,11 +448,24 @@ export function TaskCard({
 
           const dx = event.clientX - session.startX
           const dy = event.clientY - session.startY
-          if (
-            !session.dragging &&
-            Math.hypot(dx, dy) > LONG_PRESS_MOVE_TOLERANCE
-          ) {
-            clearHoldTimer()
+          const dist = Math.hypot(dx, dy)
+
+          if (!session.dragging) {
+            if (session.pointerType === "mouse") {
+              // Desktop: start dragging after minimal movement (no long press needed)
+              if (dist > 4) {
+                clearHoldTimer()
+                session.dragging = true
+                setIsPointerDragging(true)
+                onDragStart()
+                onPointerDragMove(event.clientX, event.clientY)
+              }
+            } else {
+              // Touch/pen: cancel long press if user scrolls before timer fires
+              if (dist > LONG_PRESS_MOVE_TOLERANCE) {
+                clearHoldTimer()
+              }
+            }
           }
 
           if (!session.dragging) return
@@ -559,65 +578,31 @@ export function TaskCard({
               )}
             </button>
 
-            <Dialog>
-              <DialogTrigger asChild>
-                <button
-                  type="button"
-                  draggable={false}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onClick={(e) => e.stopPropagation()}
-                  onMouseEnter={() => setIsDeleteHovered(true)}
-                  onMouseLeave={() => setIsDeleteHovered(false)}
-                  className="rounded-md p-2 transition-all duration-200"
-                  style={{
-                    backgroundColor: isDeleteHovered
-                      ? "rgba(239, 68, 68, 0.12)"
-                      : "transparent",
-                  }}
-                  aria-label="Remover tarefa"
-                  title="Remover tarefa"
-                >
-                  <Trash2
-                    className="h-4 w-4 transition-colors duration-200"
-                    style={{ color: isDeleteHovered ? "#ef4444" : "#f4f4f5" }}
-                  />
-                </button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-lg">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10">
-                    <AlertTriangle className="h-6 w-6 text-red-400" />
-                  </div>
-                  <DialogHeader className="flex-1 space-y-2 text-left">
-                    <DialogTitle>Excluir tarefa</DialogTitle>
-                    <DialogDescription>
-                      Tem certeza que deseja excluir esta tarefa? Essa ação não
-                      pode ser desfeita.
-                    </DialogDescription>
-                  </DialogHeader>
-                </div>
-                <DialogFooter className="mt-4">
-                  <DialogClose asChild>
-                    <Button type="button" variant="outline">
-                      Cancelar
-                    </Button>
-                  </DialogClose>
-                  <DialogClose asChild>
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onRemove()
-                      }}
-                    >
-                      Excluir
-                    </Button>
-                  </DialogClose>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <button
+              type="button"
+              draggable={false}
+              onPointerDown={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation()
+                setOpenDeleteConfirm(true)
+              }}
+              onMouseEnter={() => setIsDeleteHovered(true)}
+              onMouseLeave={() => setIsDeleteHovered(false)}
+              className="rounded-md p-2 transition-all duration-200"
+              style={{
+                backgroundColor: isDeleteHovered
+                  ? "rgba(239, 68, 68, 0.12)"
+                  : "transparent",
+              }}
+              aria-label="Remover tarefa"
+              title="Remover tarefa"
+            >
+              <Trash2
+                className="h-4 w-4 transition-colors duration-200"
+                style={{ color: isDeleteHovered ? "#ef4444" : "#f4f4f5" }}
+              />
+            </button>
           </div>
         </div>
 
@@ -680,8 +665,42 @@ export function TaskCard({
         </div>
       </div>
 
+      <Dialog open={openDeleteConfirm} onOpenChange={setOpenDeleteConfirm}>
+        <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
+          <div className="flex items-start gap-4">
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10">
+              <AlertTriangle className="h-6 w-6 text-red-400" />
+            </div>
+            <DialogHeader className="flex-1 space-y-2 text-left">
+              <DialogTitle>Excluir tarefa</DialogTitle>
+              <DialogDescription>
+                Tem certeza que deseja excluir esta tarefa? Essa ação não pode
+                ser desfeita.
+              </DialogDescription>
+            </DialogHeader>
+          </div>
+          <DialogFooter className="mt-4">
+            <DialogClose asChild>
+              <Button type="button" variant="outline">
+                Cancelar
+              </Button>
+            </DialogClose>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                setOpenDeleteConfirm(false)
+                onRemove()
+              }}
+            >
+              Excluir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={openDetails} onOpenChange={setOpenDetails}>
-        <DialogContent className="max-w-lg overflow-hidden border border-white/10 bg-black/90 p-6 text-white backdrop-blur-xl">
+        <DialogContent className="max-w-[calc(100%-2rem)] overflow-hidden border border-white/10 bg-black/90 p-6 text-white backdrop-blur-xl sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="truncate">{task.title}</DialogTitle>
             {columnTitle && (

@@ -1,6 +1,13 @@
 "use client"
 
-import { AlertTriangle, GripVertical, Pencil, Trash2 } from "lucide-react"
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  GripVertical,
+  Pencil,
+  Trash2,
+} from "lucide-react"
 import * as React from "react"
 import {
   Dialog,
@@ -68,6 +75,10 @@ interface ColumnProps {
   onRemoveTask: (columnId: string, taskId: string) => void
   onEditColumn: (column: KanbanColumn) => void
   onRemoveColumn: (columnId: string) => void
+  onMoveColumnLeft?: () => void
+  onMoveColumnRight?: () => void
+  isFirstColumn?: boolean
+  isLastColumn?: boolean
   getLabelColor: (label: string) => string
 }
 
@@ -117,6 +128,10 @@ export function Column({
   onRemoveTask,
   onEditColumn,
   onRemoveColumn,
+  onMoveColumnLeft,
+  onMoveColumnRight,
+  isFirstColumn,
+  isLastColumn,
   getLabelColor,
 }: ColumnProps) {
   const [isDeleteHovered, setIsDeleteHovered] = React.useState(false)
@@ -154,6 +169,29 @@ export function Column({
     >
       <div className="mb-3 flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
+          {isTouchDevice && (
+            <div className="flex items-center gap-0.5">
+              <button
+                type="button"
+                disabled={isFirstColumn}
+                onClick={onMoveColumnLeft}
+                className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors disabled:opacity-30"
+                aria-label="Mover coluna para esquerda"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                disabled={isLastColumn}
+                onClick={onMoveColumnRight}
+                className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors disabled:opacity-30"
+                aria-label="Mover coluna para direita"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
           <div
             draggable={!isTouchDevice && Boolean(onColumnDragStart)}
             onDragStart={(e) => {

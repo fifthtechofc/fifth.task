@@ -29,8 +29,14 @@ import {
   updateBoardColumnsPositions,
   updateColumnTitle,
 } from "@/lib/kanban"
-import { rpcNotifyTaskCreated } from "@/lib/kanban-notifications-rpc"
-import { httpNotifyTaskAssigned } from "@/lib/notifications-http"
+import {
+  rpcNotifyTaskCreated,
+  rpcNotifyTaskMoved,
+} from "@/lib/kanban-notifications-rpc"
+import {
+  httpNotifyTaskAssigned,
+  httpNotifyTaskCompleted,
+} from "@/lib/notifications-http"
 import { getTeamMembers } from "@/lib/profile"
 import {
   buildCalendarLocalDateTime,
@@ -459,8 +465,53 @@ export function Board({
           columnId: targetColumnId,
           position: nextPosition,
         })
-        // Notificação: trigger board_cards_column_change_app_notify na base (kanban_activity_notifications_rpc.sql).
         refreshNotifications()
+
+        if (targetColumn?.type === "done") {
+          void rpcNotifyTaskMoved({
+            boardId,
+            cardId: movedCardId,
+            toColumnTitle: targetColumn.title,
+            boardProjectSlug,
+          })
+
+          const creatorId = dragSnapshot.task.createdBy ?? ""
+          console.log(
+            "[task-completed] column=done creatorId=",
+            creatorId,
+            "task=",
+            dragSnapshot.task.title,
+          )
+          if (creatorId) {
+            httpNotifyTaskCompleted({
+              boardId,
+              cardId: movedCardId,
+              taskTitle: dragSnapshot.task.title,
+              taskDescription: dragSnapshot.task.description ?? null,
+              creatorId,
+              columnTitle: targetColumn.title,
+              boardProjectSlug,
+            })
+              .then((r) => console.log("[task-completed] result:", r))
+              .catch((e) => console.error("[task-completed] error:", e))
+          }
+
+          const href = boardNotificationHref(
+            boardProjectSlug,
+            boardId,
+            movedCardId,
+          )
+          const selfMember = teamMembers.find((m) => m.id === userId)
+          void pushNotification({
+            notificationType: "task_completed",
+            title: "Tarefa concluída",
+            body: `«${dragSnapshot.task.title}» foi movida para ${targetColumn.title}`,
+            href,
+            cardId: movedCardId,
+            actorName: selfMember?.name?.trim(),
+            imageSrc: selfMember?.imageSrc?.trim() || undefined,
+          })
+        }
       } catch (e) {
         setError(e instanceof Error ? e.message : "Falha ao mover card.")
       }
@@ -760,6 +811,7 @@ export function Board({
           color: taskColorDraft,
           position: created.position,
           assignees: resolveKanbanAssignees(taskAssigneeIdsDraft, teamMembers),
+          createdBy: userId,
         }
 
         setColumns((prev) =>
@@ -1036,6 +1088,31 @@ export function Board({
     }
 
     resetColumnForm()
+  }
+
+  const handleMoveColumn = async (
+    columnId: string,
+    direction: "left" | "right",
+  ) => {
+    const idx = columns.findIndex((c) => c.id === columnId)
+    const swapIdx = direction === "left" ? idx - 1 : idx + 1
+    if (idx < 0 || swapIdx < 0 || swapIdx >= columns.length) return
+
+    const next = [...columns]
+    ;[next[idx], next[swapIdx]] = [next[swapIdx], next[idx]]
+    const reordered = next.map((c, i) => ({ ...c, position: i + 1 }))
+    setColumns(reordered)
+
+    try {
+      await updateBoardColumnsPositions({
+        updates: reordered.map((c) => ({
+          id: c.id,
+          position: c.position ?? 0,
+        })),
+      })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Falha ao mover coluna.")
+    }
   }
 
   const handleRemoveColumn = async (columnId: string) => {
@@ -1370,6 +1447,14 @@ export function Board({
                   }
                   onEditColumn={handleOpenEditColumn}
                   onRemoveColumn={(colId) => void handleRemoveColumn(colId)}
+                  onMoveColumnLeft={() =>
+                    void handleMoveColumn(column.id, "left")
+                  }
+                  onMoveColumnRight={() =>
+                    void handleMoveColumn(column.id, "right")
+                  }
+                  isFirstColumn={columns.indexOf(column) === 0}
+                  isLastColumn={columns.indexOf(column) === columns.length - 1}
                   getLabelColor={getLabelColor}
                   checklistItems={
                     editingTask?.columnId === column.id

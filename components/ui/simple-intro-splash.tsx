@@ -24,10 +24,21 @@ export function SimpleIntroSplash({
   )
   const durationMs = getSimpleIntroDurationMs(reduceMotion)
   const doneRef = useRef(false)
+  const onSequenceCompleteRef = useRef(onSequenceComplete)
+  onSequenceCompleteRef.current = onSequenceComplete
 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  useEffect(() => {
+    const fallback = window.setTimeout(() => {
+      if (doneRef.current) return
+      doneRef.current = true
+      onSequenceCompleteRef.current?.()
+    }, durationMs + 800)
+    return () => window.clearTimeout(fallback)
+  }, [durationMs])
 
   const handleBarComplete = () => {
     if (doneRef.current) return
