@@ -1385,7 +1385,7 @@ export function Board({
           onDragOver={handleBoardDragOver}
         >
           <div className="flex h-full min-h-full w-full flex-1 items-stretch gap-4 pb-4">
-            {columns.map((column) => {
+            {columns.map((column, colIndex) => {
               const isColumnDropActive =
                 columnDropTargetId === column.id &&
                 draggedColumnId &&
@@ -1453,8 +1453,8 @@ export function Board({
                   onMoveColumnRight={() =>
                     void handleMoveColumn(column.id, "right")
                   }
-                  isFirstColumn={columns.indexOf(column) === 0}
-                  isLastColumn={columns.indexOf(column) === columns.length - 1}
+                  isFirstColumn={colIndex === 0}
+                  isLastColumn={colIndex === columns.length - 1}
                   getLabelColor={getLabelColor}
                   checklistItems={
                     editingTask?.columnId === column.id

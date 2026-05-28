@@ -195,7 +195,10 @@ export async function POST(req: Request) {
     .eq("id", boardId)
     .maybeSingle()
   const boardTitle = cleanText(boardRow?.title) || "Quadro"
-  const origin = req.headers.get("origin") || "http://localhost:3000"
+  const allowedOrigin =
+    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ||
+    "http://localhost:3000"
+  const origin = allowedOrigin
   const boardPathSlug =
     cleanText(body.boardProjectSlug) || slugifyBoardTitle(boardTitle) || "board"
   const boardUrl = `${origin}/boards/${encodeURIComponent(boardPathSlug)}?id=${encodeURIComponent(boardId)}`
