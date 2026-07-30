@@ -48,6 +48,7 @@ interface TaskCardProps {
   onPointerDragDrop: (clientX: number, clientY: number) => void
   onEdit: () => void
   onRemove: () => void
+  allowDelete?: boolean
   getLabelColor: (label: string) => string
 }
 
@@ -207,6 +208,7 @@ export function TaskCard({
   onPointerDragDrop,
   onEdit,
   onRemove,
+  allowDelete = false,
   getLabelColor,
 }: TaskCardProps) {
   const [isDeleteHovered, setIsDeleteHovered] = React.useState(false)
@@ -578,7 +580,7 @@ export function TaskCard({
               )}
             </button>
 
-            <button
+            {allowDelete && <button
               type="button"
               draggable={false}
               onPointerDown={(e) => e.stopPropagation()}
@@ -602,7 +604,7 @@ export function TaskCard({
                 className="h-4 w-4 transition-colors duration-200"
                 style={{ color: isDeleteHovered ? "#ef4444" : "#f4f4f5" }}
               />
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -665,7 +667,7 @@ export function TaskCard({
         </div>
       </div>
 
-      <Dialog open={openDeleteConfirm} onOpenChange={setOpenDeleteConfirm}>
+      {allowDelete && <Dialog open={openDeleteConfirm} onOpenChange={setOpenDeleteConfirm}>
         <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
           <div className="flex items-start gap-4">
             <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10">
@@ -697,7 +699,7 @@ export function TaskCard({
             </Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
+      </Dialog>}
 
       <Dialog open={openDetails} onOpenChange={setOpenDetails}>
         <DialogContent className="max-w-[calc(100%-2rem)] overflow-hidden border border-white/10 bg-black/90 p-6 text-white backdrop-blur-xl sm:max-w-lg">

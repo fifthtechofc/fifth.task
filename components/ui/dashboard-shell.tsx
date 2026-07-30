@@ -3,7 +3,10 @@
 import * as React from "react"
 import { Toaster } from "sonner"
 import { NotificationsPopover } from "@/components/notifications/notifications-popover"
+import { AdminRequestsPopover } from "@/components/admin-requests-popover"
 import { PresenceHeartbeat } from "@/components/presence-heartbeat"
+import { ReleaseAnnouncementDialog } from "@/components/release-announcement-dialog"
+import { SystemUpdatesPopover } from "@/components/system-updates-popover"
 import CustomAlert from "@/components/ui/custom-alert"
 import SidebarComponent from "@/components/ui/sidebar-component"
 import { LoaderOne } from "@/components/ui/unique-loader-components"
@@ -179,6 +182,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     <DashboardUIContext.Provider value={ctxValue}>
       <AppNotificationsProvider>
         <div className="relative h-screen overflow-hidden">
+          <ReleaseAnnouncementDialog />
           {/* Alert global do dashboard, sempre acima do conteúdo e do loader */}
           {alert && (
             <div className="pointer-events-auto fixed inset-x-0 top-6 z-60 flex justify-center">
@@ -203,7 +207,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <PresenceHeartbeat />
             <SidebarComponent />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <div className="hidden shrink-0 justify-end px-1 pb-2 lg:flex">
+              <div className="hidden shrink-0 justify-end gap-2 px-1 pb-2 lg:flex">
+                <AdminRequestsPopover />
+                <SystemUpdatesPopover />
                 <NotificationsPopover />
               </div>
               <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">

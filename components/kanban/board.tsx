@@ -63,6 +63,7 @@ interface BoardProps {
   initialColumns?: KanbanColumn[]
   className?: string
   allowAddTask?: boolean
+  allowManageBoard?: boolean
 }
 
 const defaultLabelColors: Record<string, string> = {
@@ -157,6 +158,7 @@ export function Board({
   initialColumns = [],
   className,
   allowAddTask = true,
+  allowManageBoard = false,
 }: BoardProps) {
   const searchParams = useSearchParams()
   const pathname = usePathname()
@@ -1310,7 +1312,7 @@ export function Board({
         )}
       >
         <div className="flex min-h-[calc(100dvh-11rem)] w-full flex-col rounded-2xl border border-border/40 bg-background px-3 py-4 shadow-sm sm:px-4 sm:py-6 lg:h-[calc(100vh-3rem)] lg:rounded-3xl">
-          <EditColumnModal
+          {allowManageBoard && <EditColumnModal
             open={editingColumnId !== null}
             onOpenChange={handleCloseEditColumnModal}
             title={columnTitleDraft}
@@ -1318,10 +1320,10 @@ export function Board({
             onTitleChange={setColumnTitleDraft}
             onColorChange={setColumnColorDraft}
             onSave={() => void handleSubmitColumn()}
-          />
+          />}
           {error && <p className="mb-3 text-sm text-red-400">{error}</p>}
           <div className="flex flex-1 items-center justify-center">
-            <AddColumnForm
+            {allowManageBoard ? <AddColumnForm
               isOpen={isAddingColumn}
               title={columnTitleDraft}
               color={columnColorDraft}
@@ -1333,7 +1335,11 @@ export function Board({
               onOpen={handleOpenAddColumn}
               onCancel={resetColumnForm}
               onSubmit={handleSubmitColumn}
-            />
+            /> : (
+              <p className="text-sm text-muted-foreground">
+                Este board ainda não possui colunas.
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -1347,7 +1353,7 @@ export function Board({
         className,
       )}
     >
-      <EditColumnModal
+      {allowManageBoard && <EditColumnModal
         open={editingColumnId !== null}
         onOpenChange={handleCloseEditColumnModal}
         title={columnTitleDraft}
@@ -1362,7 +1368,7 @@ export function Board({
               }
             : undefined
         }
-      />
+      />}
 
       {error && (
         <div className="mb-3 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-200">
@@ -1425,6 +1431,7 @@ export function Board({
                   assignees={teamMembers}
                   onAssigneeIdsChange={setTaskAssigneeIdsDraft}
                   allowAddTask={allowAddTask}
+                  allowManageBoard={allowManageBoard}
                   onDragOver={handleDragOver}
                   onDrop={(id) => void handleDrop(id)}
                   onDragLeave={() => setDropTarget(null)}
@@ -1475,7 +1482,7 @@ export function Board({
               )
             })}
 
-            <AddColumnForm
+            {allowManageBoard && <AddColumnForm
               isOpen={isAddingColumn}
               title={columnTitleDraft}
               color={columnColorDraft}
@@ -1487,7 +1494,7 @@ export function Board({
               onOpen={handleOpenAddColumn}
               onCancel={resetColumnForm}
               onSubmit={handleSubmitColumn}
-            />
+            />}
           </div>
         </HorizontalScroll>
       </GlowCard>

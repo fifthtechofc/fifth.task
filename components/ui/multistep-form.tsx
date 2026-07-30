@@ -27,11 +27,16 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   createBoard,
   createBoardColumn,
-  getOrCreateBoardByTitle,
   updateBoard,
 } from "@/lib/kanban"
+import {
+  getAccessContext,
+  isTeamAdmin,
+  type BoardVisibility,
+} from "@/lib/access-control"
 import { rpcNotifyBoardCreated } from "@/lib/kanban-notifications-rpc"
 import { supabase } from "@/lib/supabase"
+import { fetchTeams, type Team } from "@/lib/teams"
 import { cn } from "@/lib/utils"
 
 const steps = [
@@ -49,6 +54,8 @@ interface BoardWizardData {
   customColumns: string
   backgroundColor: string
   logoUrl: string | null
+  visibilityType: BoardVisibility
+  teamId: string
 }
 
 function slugify(input: string) {
@@ -104,9 +111,61 @@ export function BoardCreateMultistepForm() {
     customColumns: "",
     backgroundColor: "#0f172a",
     logoUrl: null,
+    visibilityType: "TEAM",
+    teamId: "",
   })
+  const [availableTeams, setAvailableTeams] = React.useState<Team[]>([])
+  const [isGlobalAdmin, setIsGlobalAdmin] = React.useState(false)
+  const [accessLoading, setAccessLoading] = React.useState(true)
 
   const { setLoading: setDashboardLoading, showAlert } = useDashboardLoading()
+
+  React.useEffect(() => {
+    let active = true
+    async function loadAccess() {
+      try {
+        const [context, teams] = await Promise.all([
+          getAccessContext(),
+          fetchTeams(),
+        ])
+        const manageable = context.isGlobalAdmin
+          ? teams
+          : (
+              await Promise.all(
+                teams.map(async (team) => ({
+                  team,
+                  allowed: await isTeamAdmin(team.id, context.userId),
+                })),
+              )
+            )
+              .filter((item) => item.allowed)
+              .map((item) => item.team)
+        if (!active) return
+        setIsGlobalAdmin(context.isGlobalAdmin)
+        setAvailableTeams(manageable)
+        setFormData((previous) => ({
+          ...previous,
+          visibilityType:
+            manageable.length > 0 ? previous.visibilityType : "GENERAL",
+          teamId: previous.teamId || manageable[0]?.id || "",
+        }))
+      } catch (error) {
+        if (active) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Não foi possível carregar suas permissões.",
+          )
+        }
+      } finally {
+        if (active) setAccessLoading(false)
+      }
+    }
+    void loadAccess()
+    return () => {
+      active = false
+    }
+  }, [])
 
   const updateFormData = <K extends keyof BoardWizardData>(
     field: K,
@@ -126,7 +185,12 @@ export function BoardCreateMultistepForm() {
   const isStepValid = () => {
     switch (currentStep) {
       case 0:
-        return formData.title.trim() !== ""
+        return (
+          formData.title.trim() !== "" &&
+          (formData.visibilityType === "GENERAL"
+            ? isGlobalAdmin
+            : !!formData.teamId)
+        )
       case 1:
         if (formData.columnTemplate === "custom") {
           return (
@@ -158,25 +222,15 @@ export function BoardCreateMultistepForm() {
         formData.customColumns,
       )
 
-      let boardId: string | null = null
-      let createdNewBoard = false
-      try {
-        const created = await createBoard({
-          title: t,
-          description: formData.description,
-          createdBy: user.id,
-          backgroundColor: formData.backgroundColor,
-        })
-        boardId = created.id
-        createdNewBoard = true
-      } catch {
-        const existing = await getOrCreateBoardByTitle({
-          title: t,
-          description: formData.description,
-          createdBy: user.id,
-        })
-        boardId = existing.id
-      }
+      const created = await createBoard({
+        title: t,
+        description: formData.description,
+        createdBy: user.id,
+        backgroundColor: formData.backgroundColor,
+        visibilityType: formData.visibilityType,
+        teamId: formData.teamId || null,
+      })
+      const boardId = created.id
 
       if (!boardId) throw new Error("Não foi possível criar o board.")
 
@@ -194,7 +248,7 @@ export function BoardCreateMultistepForm() {
       }
 
       const slug = slugify(t) || "board"
-      if (createdNewBoard && boardId) {
+      if (boardId) {
         void rpcNotifyBoardCreated({ boardId, boardProjectSlug: slug })
       }
       const message =
@@ -312,6 +366,52 @@ export function BoardCreateMultistepForm() {
                         </CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-4">
+                        <motion.div variants={fadeInUp} className="space-y-2">
+                          <Label htmlFor="board-access">Tipo de acesso</Label>
+                          <select
+                            id="board-access"
+                            value={formData.visibilityType}
+                            disabled={accessLoading}
+                            onChange={(event) =>
+                              updateFormData(
+                                "visibilityType",
+                                event.target.value as BoardVisibility,
+                              )
+                            }
+                            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                          >
+                            {availableTeams.length > 0 && (
+                              <option value="TEAM">Equipe</option>
+                            )}
+                            {isGlobalAdmin && (
+                              <option value="GENERAL">Geral</option>
+                            )}
+                          </select>
+                          {formData.visibilityType === "TEAM" && (
+                            <select
+                              aria-label="Equipe proprietária"
+                              value={formData.teamId}
+                              onChange={(event) =>
+                                updateFormData("teamId", event.target.value)
+                              }
+                              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                            >
+                              {availableTeams.map((team) => (
+                                <option key={team.id} value={team.id}>
+                                  {team.name}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          {!accessLoading &&
+                            !isGlobalAdmin &&
+                            availableTeams.length === 0 && (
+                              <p className="text-sm text-destructive">
+                                Somente administradores de equipe podem criar
+                                boards.
+                              </p>
+                            )}
+                        </motion.div>
                         <motion.div variants={fadeInUp} className="space-y-2">
                           <Label htmlFor="board-title">Título</Label>
                           <Input

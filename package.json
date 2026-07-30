@@ -11,7 +11,8 @@
     "lint:fix": "biome check --write .",
     "prepare": "husky",
     "commitlint": "commitlint",
-    "gen:favicon": "node scripts/generate-favicon.mjs"
+    "gen:favicon": "node scripts/generate-favicon.mjs",
+    "admin:set-initial": "node --env-file=.env.local scripts/set-initial-global-admin.mjs"
   },
   "dependencies": {
     "@ark-ui/react": "^5.34.1",

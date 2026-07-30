@@ -15,7 +15,13 @@ type BoardRow = {
   created_at?: string | null
   background_color: string | null
   logo_url: string | null
+  visibility_type: "TEAM" | "GENERAL"
+  team_id: string | null
+  archived_at?: string | null
 }
+
+const BOARD_SELECT =
+  "id,title,description,created_by,created_at,background_color,logo_url,visibility_type,team_id,archived_at"
 
 export function slugifyBoardTitle(input: string) {
   return input
@@ -45,9 +51,7 @@ export async function fetchBoards(): Promise<BoardRow[]> {
   try {
     const { data, error } = await supabase
       .from("boards")
-      .select(
-        "id,title,description,created_by,created_at,background_color,logo_url",
-      )
+      .select(BOARD_SELECT)
       .order("created_at" as any, { ascending: false })
 
     if (error) throw new Error(error.message)
@@ -55,9 +59,7 @@ export async function fetchBoards(): Promise<BoardRow[]> {
   } catch {
     const { data, error } = await supabase
       .from("boards")
-      .select(
-        "id,title,description,created_by,created_at,background_color,logo_url",
-      )
+      .select(BOARD_SELECT)
 
     if (error) throw new Error(error.message)
     return (data ?? []) as BoardRow[]
@@ -69,9 +71,7 @@ export async function fetchBoardById(
 ): Promise<BoardRow | null> {
   const { data, error } = await supabase
     .from("boards")
-    .select(
-      "id,title,description,created_by,created_at,background_color,logo_url",
-    )
+    .select(BOARD_SELECT)
     .eq("id", boardId)
     .maybeSingle()
 
@@ -196,9 +196,7 @@ export async function getOrCreateBoardByTitle(params: {
   const title = params.title.trim()
   const { data: existing, error: findError } = await supabase
     .from("boards")
-    .select(
-      "id,title,description,created_by,created_at,background_color,logo_url",
-    )
+    .select(BOARD_SELECT)
     .eq("title", title)
     .limit(1)
 
@@ -213,9 +211,7 @@ export async function getOrCreateBoardByTitle(params: {
       description: params.description?.trim() || null,
       created_by: params.createdBy,
     })
-    .select(
-      "id,title,description,created_by,created_at,background_color,logo_url",
-    )
+    .select(BOARD_SELECT)
     .single()
 
   if (error) throw new Error(error.message)
@@ -227,6 +223,8 @@ export async function createBoard(params: {
   description?: string
   createdBy: string
   backgroundColor?: string
+  visibilityType: "TEAM" | "GENERAL"
+  teamId?: string | null
 }): Promise<BoardRow> {
   const { data, error } = await supabase
     .from("boards")
@@ -235,8 +233,10 @@ export async function createBoard(params: {
       description: params.description?.trim() || null,
       created_by: params.createdBy,
       background_color: params.backgroundColor ?? null,
+      visibility_type: params.visibilityType,
+      team_id: params.visibilityType === "TEAM" ? params.teamId : null,
     })
-    .select("id,title,description,created_by,background_color,logo_url")
+    .select(BOARD_SELECT)
     .single()
 
   if (error) throw new Error(error.message)

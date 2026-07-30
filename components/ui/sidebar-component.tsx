@@ -12,13 +12,16 @@ import {
   PlusSquare,
   Search,
   Settings,
+  ShieldCheck,
   Users,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import * as React from "react"
 import { NotificationsPopover } from "@/components/notifications/notifications-popover"
+import { AdminRequestsPopover } from "@/components/admin-requests-popover"
 import { SettingsProfileSection } from "@/components/settings-profile-section"
+import { SystemUpdatesPopover } from "@/components/system-updates-popover"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { useDashboardLoading } from "@/components/ui/dashboard-shell"
@@ -51,6 +54,7 @@ import { AUTH_INTRO_STORAGE_KEY } from "@/lib/intro-storage"
 import { fetchBoards, getBoardDisplayTitle } from "@/lib/kanban"
 import { getMyProfile, getTeamMembers } from "@/lib/profile"
 import { getSupabaseUserId, supabase } from "@/lib/supabase"
+import { addTeamMember, createTeam } from "@/lib/teams"
 import { cn } from "@/lib/utils"
 
 type NavSectionId =
@@ -60,6 +64,7 @@ type NavSectionId =
   | "calendar"
   | "teams"
   | "analytics"
+  | "admin"
   | "settings"
 
 type MenuChild = {
@@ -169,6 +174,12 @@ const navItems: {
     disabled: true,
   },
   {
+    id: "admin",
+    label: "Usuários",
+    href: "/admin/users",
+    icon: <ShieldCheck className="h-4 w-4" />,
+  },
+  {
     id: "settings",
     label: "Configurações",
     href: "/settings",
@@ -239,6 +250,15 @@ const sidebarContent: Record<
       },
     ],
   },
+  admin: {
+    title: "Usuários",
+    sections: [
+      {
+        title: "Plataforma",
+        items: [{ label: "Usuários e permissões", href: "/admin/users" }],
+      },
+    ],
+  },
   settings: {
     title: "Configurações",
     sections: [
@@ -255,6 +275,7 @@ const sidebarContent: Record<
 }
 
 function getActiveSection(pathname: string): NavSectionId {
+  if (pathname.startsWith("/admin")) return "admin"
   if (pathname.startsWith("/settings")) return "settings"
   if (pathname.startsWith("/boards")) return "boards"
   if (pathname.startsWith("/projects")) return "projects"
@@ -448,6 +469,7 @@ export default function SidebarComponent() {
   const [teamName, setTeamName] = React.useState("")
   const [teamDescription, setTeamDescription] = React.useState("")
   const [creatingTeam, setCreatingTeam] = React.useState(false)
+  const [isGlobalAdmin, setIsGlobalAdmin] = React.useState(false)
   const [allMembers, setAllMembers] = React.useState<TeamMember[]>([])
   const [selectedMemberIds, setSelectedMemberIds] = React.useState<Set<string>>(
     new Set(),
@@ -456,6 +478,10 @@ export default function SidebarComponent() {
   const activeSection = getActiveSection(pathname)
   const activeSettingsSection = searchParams.get("section") ?? "profile"
   const visibleDesktopSection = previewSection ?? activeSection
+  const visibleNavItems = React.useMemo(
+    () => navItems,
+    [],
+  )
 
   React.useEffect(() => {
     setMobileSection(activeSection)
@@ -472,6 +498,7 @@ export default function SidebarComponent() {
           email: profile.email ?? "",
           avatarUrl: profile.avatar_url ?? "",
         })
+        setIsGlobalAdmin(profile.platform_role === "GLOBAL_ADMIN")
       } catch {
         // ignore
       }
@@ -738,32 +765,23 @@ export default function SidebarComponent() {
       const userId = await getSupabaseUserId()
       if (!userId) throw new Error("Usuario nao autenticado.")
 
-      const { data: team, error: teamError } = await supabase
-        .from("teams")
-        .insert({
-          name: teamName.trim(),
-          description: teamDescription.trim() || null,
-          created_by: userId,
-        })
-        .select("id")
-        .single()
-
-      if (teamError || !team)
-        throw teamError ?? new Error("Falha ao criar time.")
+      const team = await createTeam({
+        name: teamName,
+        description: teamDescription,
+        firstAdminId: userId,
+      })
 
       const memberIds = new Set(selectedMemberIds)
-      memberIds.add(userId)
-      if (memberIds.size > 0) {
-        const payload = Array.from(memberIds).map((profileId) => ({
-          team_id: team.id,
-          profile_id: profileId,
-          role: profileId === userId ? "Lider" : "Membro",
-        }))
-        const { error: memberError } = await supabase
-          .from("team_members")
-          .insert(payload)
-        if (memberError) throw memberError
-      }
+      memberIds.delete(userId)
+      await Promise.all(
+        Array.from(memberIds).map((profileId) =>
+          addTeamMember({
+            teamId: team.id,
+            profileId,
+            role: "COLLABORATOR",
+          }),
+        ),
+      )
 
       setCreateTeamOpen(false)
       setTeamName("")
@@ -893,7 +911,7 @@ export default function SidebarComponent() {
     sectionId: NavSectionId,
     onNavigate?: () => void,
   ) {
-    if (sectionId === "teams") {
+    if (sectionId === "teams" && isGlobalAdmin) {
       return (
         <Sheet open={createTeamOpen} onOpenChange={setCreateTeamOpen}>
           <SheetTrigger asChild>
@@ -1050,7 +1068,7 @@ export default function SidebarComponent() {
             </div>
 
             <div className="flex w-full flex-col items-center gap-2">
-              {navItems.slice(0, -1).map((item) => (
+              {visibleNavItems.slice(0, -1).map((item) => (
                 <RailNavLink
                   key={item.id}
                   href={item.href}
@@ -1173,7 +1191,7 @@ export default function SidebarComponent() {
 
                 <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 pb-4 pt-2">
                   <div className="flex gap-2 overflow-x-auto pb-1">
-                    {navItems.map((item) => {
+                    {visibleNavItems.map((item) => {
                       const selected = mobileSection === item.id
                       return (
                         <button
@@ -1253,7 +1271,11 @@ export default function SidebarComponent() {
           </div>
 
           <div className="shrink-0">
-            <NotificationsPopover />
+            <div className="flex items-center gap-2">
+              <AdminRequestsPopover />
+              <SystemUpdatesPopover />
+              <NotificationsPopover />
+            </div>
           </div>
         </div>
       </div>
