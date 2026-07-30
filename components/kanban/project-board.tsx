@@ -33,11 +33,11 @@ import {
   fetchBoardCards,
   fetchBoardColumns,
   getBoardDisplayTitle,
-  getOrCreateBoardByTitle,
   isUuidLike,
   removeBoard,
   updateBoard,
 } from "@/lib/kanban"
+import { canManageBoard } from "@/lib/access-control"
 import { supabase } from "@/lib/supabase"
 
 function formatProjectName(value: string) {
@@ -68,6 +68,7 @@ export function ProjectBoard({ project }: { project: string }) {
   const [logoUrlDraft, setLogoUrlDraft] = React.useState<string | null>(null)
   const [savingBoard, setSavingBoard] = React.useState(false)
   const [deletingBoard, setDeletingBoard] = React.useState(false)
+  const [mayManageBoard, setMayManageBoard] = React.useState(false)
   const { setLoading: setDashboardLoading, showAlert } = useDashboardLoading()
 
   React.useLayoutEffect(() => {
@@ -108,12 +109,18 @@ export function ProjectBoard({ project }: { project: string }) {
             .maybeSingle()
 
           if (!alive) return
+          const allowedToManage = await canManageBoard(
+            boardIdFromUrl,
+            user.id,
+          )
+          if (!alive) return
           setUserId(user.id)
           setBoardId(boardIdFromUrl)
           setBoardTitle(boardRow?.title ?? formatProjectName(project))
           setBoardDescription(boardRow?.description ?? null)
           setBackgroundColor(boardRow?.background_color ?? null)
           setLogoUrl(boardRow?.logo_url ?? null)
+          setMayManageBoard(allowedToManage)
           return
         }
 
@@ -125,29 +132,24 @@ export function ProjectBoard({ project }: { project: string }) {
 
         if (resolvedExistingBoard) {
           if (!alive) return
+          const allowedToManage = await canManageBoard(
+            resolvedExistingBoard.id,
+            user.id,
+          )
+          if (!alive) return
           setUserId(user.id)
           setBoardId(resolvedExistingBoard.id)
           setBoardTitle(resolvedExistingBoard.title)
           setBoardDescription(resolvedExistingBoard.description)
           setBackgroundColor(resolvedExistingBoard.background_color ?? null)
           setLogoUrl(resolvedExistingBoard.logo_url ?? null)
+          setMayManageBoard(allowedToManage)
           return
         }
 
-        const title = formatProjectName(project)
-        const board = await getOrCreateBoardByTitle({
-          title,
-          description: `Board do projeto ${title}`,
-          createdBy: user.id,
-        })
-
-        if (!alive) return
-        setUserId(user.id)
-        setBoardId(board.id)
-        setBoardTitle(board.title)
-        setBoardDescription(board.description)
-        setBackgroundColor(board.background_color ?? null)
-        setLogoUrl(board.logo_url ?? null)
+        throw new Error(
+          "Este board não existe ou você não possui acesso a ele.",
+        )
       } catch (e) {
         if (!alive) return
         setError(
@@ -285,6 +287,7 @@ export function ProjectBoard({ project }: { project: string }) {
             </div>
           </div>
 
+          {mayManageBoard && (
           <div className="flex w-full items-center justify-end gap-3 sm:w-auto sm:flex-1 sm:shrink-0">
             <button
               type="button"
@@ -295,6 +298,7 @@ export function ProjectBoard({ project }: { project: string }) {
               <span className="hidden sm:inline">Editar quadro</span>
             </button>
           </div>
+          )}
         </div>
       </GlowCard>
 
@@ -303,9 +307,10 @@ export function ProjectBoard({ project }: { project: string }) {
         userId={userId}
         boardProjectSlug={project}
         boardTitle={boardTitle ?? undefined}
+        allowManageBoard={mayManageBoard}
       />
 
-      <Sheet
+      {mayManageBoard && <Sheet
         open={editingBoard}
         onOpenChange={(open) => {
           if (!open) setEditingBoard(false)
@@ -510,7 +515,7 @@ export function ProjectBoard({ project }: { project: string }) {
             </div>
           </SheetFooter>
         </SheetContent>
-      </Sheet>
+      </Sheet>}
     </div>
   )
 }

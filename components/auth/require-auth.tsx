@@ -31,6 +31,22 @@ export function RequireAuth({
           return
         }
 
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("account_status")
+          .eq("id", data.user.id)
+          .maybeSingle()
+        if (!alive) return
+        if (profile?.account_status === "DISABLED") {
+          try {
+            await supabase.auth.signOut()
+          } catch {
+            // ignore
+          }
+          router.replace("/login?account=disabled")
+          return
+        }
+
         const active = await isMyDeviceSessionActive()
         if (!alive) return
         if (active.ok && !active.active) {

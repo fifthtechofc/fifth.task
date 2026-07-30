@@ -340,26 +340,24 @@ export async function updateProject(params: {
     const uniqueIds = Array.from(new Set(params.memberIds.filter(Boolean)))
     if (!uniqueIds.length) return
 
-    const payloads = [
-      uniqueIds.map((profileId) => ({
-        board_id: params.id,
-        user_id: profileId,
-      })),
-      uniqueIds.map((profileId) => ({
+    const userIdPayload = uniqueIds.map((profileId) => ({
+      board_id: params.id,
+      user_id: profileId,
+    }))
+    const { error: userIdInsertError } = await supabase
+      .from("board_members")
+      .insert(userIdPayload)
+
+    let saved = !userIdInsertError
+    if (!saved) {
+      const profileIdPayload = uniqueIds.map((profileId) => ({
         board_id: params.id,
         profile_id: profileId,
-      })),
-    ]
-
-    let saved = false
-    for (const payload of payloads) {
-      const { error: insertError } = await supabase
+      }))
+      const { error: profileIdInsertError } = await supabase
         .from("board_members")
-        .insert(payload)
-      if (!insertError) {
-        saved = true
-        break
-      }
+        .insert(profileIdPayload)
+      saved = !profileIdInsertError
     }
 
     if (!saved) {

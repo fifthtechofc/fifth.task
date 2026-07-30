@@ -51,6 +51,7 @@ interface ColumnProps {
   checklistItems: Array<{ id: string; title: string; position: number }>
   checklistTitleDraft: string
   allowAddTask: boolean
+  allowManageBoard: boolean
   onDragOver: (e: React.DragEvent, columnId: string) => void
   onDrop: (columnId: string) => void
   onDragLeave: () => void
@@ -108,6 +109,7 @@ export function Column({
   checklistItems,
   checklistTitleDraft,
   allowAddTask,
+  allowManageBoard,
   onDragOver,
   onDrop,
   onDragLeave,
@@ -169,7 +171,7 @@ export function Column({
     >
       <div className="mb-3 flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
-          {isTouchDevice && (
+          {isTouchDevice && allowManageBoard && (
             <div className="flex items-center gap-0.5">
               <button
                 type="button"
@@ -193,7 +195,9 @@ export function Column({
           )}
 
           <div
-            draggable={!isTouchDevice && Boolean(onColumnDragStart)}
+            draggable={
+              allowManageBoard && !isTouchDevice && Boolean(onColumnDragStart)
+            }
             onDragStart={(e) => {
               if (isTouchDevice) return
               e.stopPropagation()
@@ -254,7 +258,8 @@ export function Column({
           </span>
         </div>
 
-        <div className="flex items-center gap-1">
+        {allowManageBoard && (
+          <div className="flex items-center gap-1">
           <button
             type="button"
             onMouseEnter={() => setIsEditHovered(true)}
@@ -299,7 +304,7 @@ export function Column({
               <div className="flex items-start gap-4">
                 <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10">
                   <AlertTriangle className="h-6 w-6 text-red-400" />
-                </div>
+              </div>
                 <DialogHeader className="flex-1 space-y-2 text-left">
                   <DialogTitle>Excluir coluna</DialogTitle>
                   <DialogDescription>
@@ -330,7 +335,8 @@ export function Column({
               </DialogFooter>
             </DialogContent>
           </Dialog>
-        </div>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto pr-1">
@@ -423,6 +429,7 @@ export function Column({
                 onPointerDragDrop={onTaskPointerDragDrop}
                 onEdit={() => onOpenEditTask(column.id, task, columnColor)}
                 onRemove={() => onRemoveTask(column.id, task.id)}
+                allowDelete={allowManageBoard}
                 getLabelColor={getLabelColor}
               />
             ),
