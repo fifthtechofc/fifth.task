@@ -108,7 +108,7 @@ export function SystemUpdatesPopover() {
         >
           <History size={18} strokeWidth={2} aria-hidden="true" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1.5 left-full flex h-5 min-w-5 -translate-x-1/2 items-center justify-center rounded-full border border-white/20 bg-blue-600 px-1 text-[10px] font-bold leading-none text-white shadow-sm">
+            <span className="absolute -top-1.5 left-full flex h-5 min-w-5 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-text-primary)] px-1 text-[10px] font-bold leading-none text-[var(--color-bg)] shadow-sm">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}

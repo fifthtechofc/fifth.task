@@ -70,10 +70,10 @@ export function ReleaseAnnouncementDialog() {
       }}
     >
       <DialogContent className="overflow-hidden border-white/15 bg-zinc-950 text-white sm:max-w-xl">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-blue-500/15 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/10 to-transparent" />
         <DialogHeader className="relative">
-          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl border border-blue-400/25 bg-blue-500/10">
-            <Sparkles className="h-5 w-5 text-blue-300" />
+          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-muted-surface)]">
+            <Sparkles className="h-5 w-5 text-[var(--color-text-primary)]" />
           </div>
           <DialogTitle className="text-2xl">{announcement.title}</DialogTitle>
           <DialogDescription className="text-zinc-300">

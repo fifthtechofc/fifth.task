@@ -176,8 +176,8 @@ export default function PlatformUsersAdminPage() {
     <section className="min-h-full p-6 md:p-8">
       <div className="mx-auto max-w-6xl">
         <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-500/10">
-            <ShieldCheck className="h-6 w-6 text-blue-300" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-muted-surface)]">
+            <ShieldCheck className="h-6 w-6 text-[var(--color-text-primary)]" />
           </div>
           <div>
             <p className="text-xs uppercase tracking-[0.28em] text-zinc-500">
@@ -240,7 +240,7 @@ export default function PlatformUsersAdminPage() {
               {isGlobalAdmin ? (
                 <div className="flex flex-wrap items-center gap-2">
                   {user.platform_role === "GLOBAL_ADMIN" ? (
-                    <Shield className="h-4 w-4 text-blue-300" />
+                    <Shield className="h-4 w-4 text-[var(--color-text-primary)]" />
                   ) : (
                     <UserRound className="h-4 w-4 text-zinc-500" />
                   )}
