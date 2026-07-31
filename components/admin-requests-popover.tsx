@@ -126,7 +126,7 @@ export function AdminRequestsPopover() {
         >
           <ShieldQuestion size={18} aria-hidden="true" />
           {pending.length > 0 && (
-            <span className="absolute -top-1.5 left-full flex h-5 min-w-5 -translate-x-1/2 items-center justify-center rounded-full border border-white/20 bg-amber-600 px-1 text-[10px] font-bold text-white">
+            <span className="absolute -top-1.5 left-full flex h-5 min-w-5 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-text-primary)] px-1 text-[10px] font-bold text-[var(--color-bg)]">
               {pending.length > 99 ? "99+" : pending.length}
             </span>
           )}
