@@ -21,6 +21,7 @@ export function isServerOfflineError(error: unknown): boolean {
   const message = errorText(error).toLowerCase()
   if (!message) return false
   if (message === SERVER_OFFLINE_MESSAGE.toLowerCase()) return true
+  if (message === "{}" || message === "[object object]") return true
 
   return (
     message.includes("failed to fetch") ||
@@ -36,6 +37,7 @@ export function isServerOfflineError(error: unknown): boolean {
     message.includes("service unavailable") ||
     message.includes("gateway timeout") ||
     message.includes("error 1033") ||
+    message.includes("error code: 1033") ||
     message.includes("cloudflare")
   )
 }

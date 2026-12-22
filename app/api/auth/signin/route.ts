@@ -38,7 +38,10 @@ export async function POST(req: Request) {
       password,
     })
     if (error) {
-      const offline = isServerOfflineError(error)
+      const offline =
+        isServerOfflineError(error) ||
+        isServerOfflineError(error.message) ||
+        error.message === "{}"
       return NextResponse.json(
         {
           ok: false,
