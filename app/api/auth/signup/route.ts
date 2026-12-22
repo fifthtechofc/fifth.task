@@ -1,9 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { NextResponse } from "next/server"
+import { brandLogoUrl } from "@/lib/server/brand-logo"
 import { sendMail } from "@/lib/server/mailer"
 import { savePendingEmailConfirmation } from "@/lib/server/pending-email-confirmations"
 import { getClientIp, rateLimit } from "@/lib/server/rate-limit"
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin"
+import {
+  isServerOfflineError,
+  SERVER_OFFLINE_MESSAGE,
+} from "@/lib/server-offline-error"
 
 function signupProfileUsername(email: string, userId: string): string {
   const raw = email.split("@")[0] ?? "user"
@@ -131,8 +136,7 @@ function escapeHtml(input: string) {
 }
 
 function buildConfirmEmailHtml({ actionLink }: { actionLink: string }) {
-  const logoUrl =
-    "https://ryovcwvpeekcequwbpqn.supabase.co/storage/v1/object/public/Logo.fft/logo.png"
+  const logoUrl = brandLogoUrl()
   const safeUrl = escapeHtml(actionLink)
   const plusPatternSvg =
     "data:image/svg+xml,%3Csvg%20width%3D%2760%27%20height%3D%2760%27%20viewBox%3D%270%200%2060%2060%27%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%3E%3Cg%20fill%3D%27none%27%20fill-rule%3D%27evenodd%27%3E%3Cg%20fill%3D%27%23ffffff22%27%20fill-opacity%3D%271%27%3E%3Cpath%20d%3D%27M36%2034v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6%2034v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6%204V0H4v4H0v2h4v4h2V6h4V4H6z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"
@@ -238,14 +242,17 @@ export async function POST(req: Request) {
         msg.toLowerCase().includes("already") ||
         msg.toLowerCase().includes("exists") ||
         msg.toLowerCase().includes("registered")
+      const offline = isServerOfflineError(createErr)
       return NextResponse.json(
         {
           ok: false,
-          error: already
-            ? "Este e-mail já está em uso."
-            : msg || "Não foi possível criar a conta.",
+          error: offline
+            ? SERVER_OFFLINE_MESSAGE
+            : already
+              ? "Este e-mail já está em uso."
+              : msg || "Não foi possível criar a conta.",
         },
-        { status: 400 },
+        { status: offline ? 503 : 400 },
       )
     }
 
@@ -309,9 +316,15 @@ export async function POST(req: Request) {
     })
   } catch (err) {
     console.error("[auth/signup] unexpected", err)
+    const offline = isServerOfflineError(err)
     return NextResponse.json(
-      { ok: false, error: "Erro interno ao processar o cadastro." },
-      { status: 500 },
+      {
+        ok: false,
+        error: offline
+          ? SERVER_OFFLINE_MESSAGE
+          : "Erro interno ao processar o cadastro.",
+      },
+      { status: offline ? 503 : 500 },
     )
   }
 }

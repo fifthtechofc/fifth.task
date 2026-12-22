@@ -6,6 +6,7 @@ import Link from "next/link"
 import * as React from "react"
 import NeuralBackground from "@/components/ui/flow-field-background"
 import { httpRequestPasswordReset } from "@/lib/auth-http"
+import { userFacingError } from "@/lib/server-offline-error"
 
 const AUTH_EASE = [0.22, 1, 0.36, 1] as const
 const AUTH_IN_DURATION = 0.48
@@ -129,9 +130,7 @@ export default function ForgotPasswordPage() {
         "Se este e-mail existir, enviaremos um link para redefinir sua senha.",
       )
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Não foi possível enviar o e-mail.",
-      )
+      setError(userFacingError(e, "Não foi possível enviar o e-mail."))
     } finally {
       setLoading(false)
     }

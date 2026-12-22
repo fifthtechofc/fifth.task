@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { brandLogoUrl } from "@/lib/server/brand-logo"
 import { sendMail } from "@/lib/server/mailer"
 import { getClientIp, rateLimit } from "@/lib/server/rate-limit"
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin"
@@ -24,8 +25,7 @@ function escapeHtml(s: string) {
 }
 
 function buildForgotPasswordEmailHtml({ actionLink }: { actionLink: string }) {
-  const logoUrl =
-    "https://ryovcwvpeekcequwbpqn.supabase.co/storage/v1/object/public/Logo.fft/logo.png"
+  const logoUrl = brandLogoUrl()
   const safeUrl = escapeHtml(actionLink)
   // same pattern as task email (email-safe)
   const plusPatternSvg =

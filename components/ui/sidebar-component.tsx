@@ -18,8 +18,8 @@ import {
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import * as React from "react"
-import { NotificationsPopover } from "@/components/notifications/notifications-popover"
 import { AdminRequestsPopover } from "@/components/admin-requests-popover"
+import { NotificationsPopover } from "@/components/notifications/notifications-popover"
 import { SettingsProfileSection } from "@/components/settings-profile-section"
 import { SystemUpdatesPopover } from "@/components/system-updates-popover"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -478,10 +478,7 @@ export default function SidebarComponent() {
   const activeSection = getActiveSection(pathname)
   const activeSettingsSection = searchParams.get("section") ?? "profile"
   const visibleDesktopSection = previewSection ?? activeSection
-  const visibleNavItems = React.useMemo(
-    () => navItems,
-    [],
-  )
+  const visibleNavItems = React.useMemo(() => navItems, [])
 
   React.useEffect(() => {
     setMobileSection(activeSection)

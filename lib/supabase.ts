@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js"
+import { fetchSupabase } from "@/lib/server-offline-error"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? ""
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? ""
@@ -27,7 +28,9 @@ function assertSupabaseEnv() {
 
 assertSupabaseEnv()
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  global: { fetch: fetchSupabase },
+})
 
 function isAuthLockAbort(error: unknown) {
   const message =

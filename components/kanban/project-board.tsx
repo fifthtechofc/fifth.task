@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/sheet"
 import { GlowCard } from "@/components/ui/spotlight-card"
 import { Textarea } from "@/components/ui/textarea"
+import { canManageBoard } from "@/lib/access-control"
 import {
   fetchBoardById,
   fetchBoardBySlug,
@@ -37,7 +38,6 @@ import {
   removeBoard,
   updateBoard,
 } from "@/lib/kanban"
-import { canManageBoard } from "@/lib/access-control"
 import { supabase } from "@/lib/supabase"
 
 function formatProjectName(value: string) {
@@ -109,10 +109,7 @@ export function ProjectBoard({ project }: { project: string }) {
             .maybeSingle()
 
           if (!alive) return
-          const allowedToManage = await canManageBoard(
-            boardIdFromUrl,
-            user.id,
-          )
+          const allowedToManage = await canManageBoard(boardIdFromUrl, user.id)
           if (!alive) return
           setUserId(user.id)
           setBoardId(boardIdFromUrl)
@@ -288,16 +285,16 @@ export function ProjectBoard({ project }: { project: string }) {
           </div>
 
           {mayManageBoard && (
-          <div className="flex w-full items-center justify-end gap-3 sm:w-auto sm:flex-1 sm:shrink-0">
-            <button
-              type="button"
-              onClick={handleOpenEditBoard}
-              className="inline-flex items-center gap-1 rounded-full border border-border bg-background/60 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Editar quadro</span>
-            </button>
-          </div>
+            <div className="flex w-full items-center justify-end gap-3 sm:w-auto sm:flex-1 sm:shrink-0">
+              <button
+                type="button"
+                onClick={handleOpenEditBoard}
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-background/60 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Editar quadro</span>
+              </button>
+            </div>
           )}
         </div>
       </GlowCard>
@@ -310,212 +307,214 @@ export function ProjectBoard({ project }: { project: string }) {
         allowManageBoard={mayManageBoard}
       />
 
-      {mayManageBoard && <Sheet
-        open={editingBoard}
-        onOpenChange={(open) => {
-          if (!open) setEditingBoard(false)
-        }}
-      >
-        <SheetContent
-          side="right"
-          showClose
-          className="border-l border-border bg-zinc-950/95 text-foreground"
+      {mayManageBoard && (
+        <Sheet
+          open={editingBoard}
+          onOpenChange={(open) => {
+            if (!open) setEditingBoard(false)
+          }}
         >
-          <SheetHeader>
-            <SheetTitle>Editar quadro</SheetTitle>
-            <SheetDescription>
-              Atualize o nome, descrição e cor de fundo deste quadro.
-            </SheetDescription>
-          </SheetHeader>
+          <SheetContent
+            side="right"
+            showClose
+            className="border-l border-border bg-zinc-950/95 text-foreground"
+          >
+            <SheetHeader>
+              <SheetTitle>Editar quadro</SheetTitle>
+              <SheetDescription>
+                Atualize o nome, descrição e cor de fundo deste quadro.
+              </SheetDescription>
+            </SheetHeader>
 
-          <div className="space-y-4 px-4 py-3">
-            <div className="space-y-2">
-              <label
-                htmlFor="board-title-edit"
-                className="text-xs font-medium text-muted-foreground"
-              >
-                Nome do quadro
-              </label>
-              <Input
-                id="board-title-edit"
-                value={boardTitleDraft}
-                onChange={(e) => setBoardTitleDraft(e.target.value)}
-                placeholder="Nome do quadro"
-                className="border-white/15 bg-black/40"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label
-                htmlFor="board-desc-edit"
-                className="text-xs font-medium text-muted-foreground"
-              >
-                Descrição
-              </label>
-              <Textarea
-                id="board-desc-edit"
-                value={boardDescriptionDraft}
-                onChange={(e) => setBoardDescriptionDraft(e.target.value)}
-                placeholder="Descrição do quadro (opcional)"
-                rows={3}
-                className="border-white/15 bg-black/40"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <span className="text-xs font-medium text-muted-foreground">
-                Cor de fundo
-              </span>
-              <div className="flex items-center gap-3">
-                <ColorPicker
-                  value={backgroundColorDraft}
-                  hideContrastRatio
-                  className="z-50"
-                  onValueChange={(val) => setBackgroundColorDraft(val.hex)}
+            <div className="space-y-4 px-4 py-3">
+              <div className="space-y-2">
+                <label
+                  htmlFor="board-title-edit"
+                  className="text-xs font-medium text-muted-foreground"
                 >
-                  <button
-                    type="button"
-                    className="flex items-center gap-2 rounded-md border border-white/10 bg-black/30 px-3 py-2 text-xs"
-                  >
-                    <span>Escolher cor</span>
-                    <span
-                      className="h-4 w-4 rounded-md border border-border"
-                      style={{ backgroundColor: backgroundColorDraft }}
-                    />
-                    <span className="ml-auto font-mono text-[10px] text-muted-foreground">
-                      {backgroundColorDraft}
-                    </span>
-                  </button>
-                </ColorPicker>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <span className="text-xs font-medium text-muted-foreground">
-                Logo do quadro
-              </span>
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-black/40 shadow-[0_0_18px_rgba(255,255,255,0.35)]">
-                  <img
-                    src={logoUrlDraft ?? "/Logo.png"}
-                    alt="Preview da logo"
-                    className="h-8 w-8 object-contain"
-                  />
-                </div>
-                <label className="inline-flex cursor-pointer items-center rounded-md border border-white/15 bg-black/40 px-3 py-1.5 text-[11px] font-medium text-muted-foreground hover:bg-black/60">
-                  <span>Enviar nova logo</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0]
-                      if (!file || !boardId) return
-
-                      try {
-                        const path = `${boardId}/${Date.now()}-${file.name}`
-                        const { error: uploadError } = await supabase.storage
-                          .from("board-logos")
-                          .upload(path, file, { upsert: true })
-                        if (uploadError) throw uploadError
-
-                        const { data } = supabase.storage
-                          .from("board-logos")
-                          .getPublicUrl(path)
-                        if (data?.publicUrl) {
-                          setLogoUrlDraft(data.publicUrl)
-                        }
-                      } catch (e) {
-                        setError(
-                          e instanceof Error
-                            ? e.message
-                            : "Falha ao enviar a logo. Verifique o bucket 'board-logos'.",
-                        )
-                      } finally {
-                        // limpa o input para permitir re-upload do mesmo arquivo se necessário
-                        e.target.value = ""
-                      }
-                    }}
-                  />
+                  Nome do quadro
                 </label>
+                <Input
+                  id="board-title-edit"
+                  value={boardTitleDraft}
+                  onChange={(e) => setBoardTitleDraft(e.target.value)}
+                  placeholder="Nome do quadro"
+                  className="border-white/15 bg-black/40"
+                />
               </div>
-              <p className="text-[10px] text-muted-foreground">
-                Se nenhuma logo for enviada, usamos a padrão do sistema.
-              </p>
-            </div>
-          </div>
 
-          <SheetFooter className="flex-row items-center justify-between gap-3">
-            {boardId && (
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="border-red-500/40 text-red-400 hover:bg-red-500/10 hover:text-red-300"
-                    disabled={savingBoard || deletingBoard}
+              <div className="space-y-2">
+                <label
+                  htmlFor="board-desc-edit"
+                  className="text-xs font-medium text-muted-foreground"
+                >
+                  Descrição
+                </label>
+                <Textarea
+                  id="board-desc-edit"
+                  value={boardDescriptionDraft}
+                  onChange={(e) => setBoardDescriptionDraft(e.target.value)}
+                  placeholder="Descrição do quadro (opcional)"
+                  rows={3}
+                  className="border-white/15 bg-black/40"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Cor de fundo
+                </span>
+                <div className="flex items-center gap-3">
+                  <ColorPicker
+                    value={backgroundColorDraft}
+                    hideContrastRatio
+                    className="z-50"
+                    onValueChange={(val) => setBackgroundColorDraft(val.hex)}
                   >
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Excluir quadro
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-lg">
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10">
-                      <AlertTriangle className="h-6 w-6 text-red-400" />
-                    </div>
-                    <DialogHeader className="flex-1 space-y-2 text-left">
-                      <DialogTitle>Excluir quadro</DialogTitle>
-                      <DialogDescription>
-                        Tem certeza que deseja excluir este quadro? Todas as
-                        colunas e tarefas serão removidas. Essa ação não pode
-                        ser desfeita.
-                      </DialogDescription>
-                    </DialogHeader>
-                  </div>
-                  <DialogFooter className="mt-4">
-                    <DialogClose asChild>
-                      <Button type="button" variant="outline">
-                        Cancelar
-                      </Button>
-                    </DialogClose>
-                    <DialogClose asChild>
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        onClick={() => {
-                          void handleDeleteBoard()
-                        }}
-                        disabled={deletingBoard}
-                      >
-                        {deletingBoard ? "Excluindo..." : "Excluir"}
-                      </Button>
-                    </DialogClose>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            )}
+                    <button
+                      type="button"
+                      className="flex items-center gap-2 rounded-md border border-white/10 bg-black/30 px-3 py-2 text-xs"
+                    >
+                      <span>Escolher cor</span>
+                      <span
+                        className="h-4 w-4 rounded-md border border-border"
+                        style={{ backgroundColor: backgroundColorDraft }}
+                      />
+                      <span className="ml-auto font-mono text-[10px] text-muted-foreground">
+                        {backgroundColorDraft}
+                      </span>
+                    </button>
+                  </ColorPicker>
+                </div>
+              </div>
 
-            <div className="flex items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setEditingBoard(false)}
-                disabled={savingBoard}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                onClick={handleSaveBoard}
-                disabled={savingBoard}
-              >
-                {savingBoard ? "Salvando..." : "Salvar"}
-              </Button>
+              <div className="space-y-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Logo do quadro
+                </span>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-black/40 shadow-[0_0_18px_rgba(255,255,255,0.35)]">
+                    <img
+                      src={logoUrlDraft ?? "/Logo.png"}
+                      alt="Preview da logo"
+                      className="h-8 w-8 object-contain"
+                    />
+                  </div>
+                  <label className="inline-flex cursor-pointer items-center rounded-md border border-white/15 bg-black/40 px-3 py-1.5 text-[11px] font-medium text-muted-foreground hover:bg-black/60">
+                    <span>Enviar nova logo</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0]
+                        if (!file || !boardId) return
+
+                        try {
+                          const path = `${boardId}/${Date.now()}-${file.name}`
+                          const { error: uploadError } = await supabase.storage
+                            .from("board-logos")
+                            .upload(path, file, { upsert: true })
+                          if (uploadError) throw uploadError
+
+                          const { data } = supabase.storage
+                            .from("board-logos")
+                            .getPublicUrl(path)
+                          if (data?.publicUrl) {
+                            setLogoUrlDraft(data.publicUrl)
+                          }
+                        } catch (e) {
+                          setError(
+                            e instanceof Error
+                              ? e.message
+                              : "Falha ao enviar a logo. Verifique o bucket 'board-logos'.",
+                          )
+                        } finally {
+                          // limpa o input para permitir re-upload do mesmo arquivo se necessário
+                          e.target.value = ""
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+                <p className="text-[10px] text-muted-foreground">
+                  Se nenhuma logo for enviada, usamos a padrão do sistema.
+                </p>
+              </div>
             </div>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>}
+
+            <SheetFooter className="flex-row items-center justify-between gap-3">
+              {boardId && (
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="border-red-500/40 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                      disabled={savingBoard || deletingBoard}
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Excluir quadro
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-lg">
+                    <div className="flex items-start gap-4">
+                      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10">
+                        <AlertTriangle className="h-6 w-6 text-red-400" />
+                      </div>
+                      <DialogHeader className="flex-1 space-y-2 text-left">
+                        <DialogTitle>Excluir quadro</DialogTitle>
+                        <DialogDescription>
+                          Tem certeza que deseja excluir este quadro? Todas as
+                          colunas e tarefas serão removidas. Essa ação não pode
+                          ser desfeita.
+                        </DialogDescription>
+                      </DialogHeader>
+                    </div>
+                    <DialogFooter className="mt-4">
+                      <DialogClose asChild>
+                        <Button type="button" variant="outline">
+                          Cancelar
+                        </Button>
+                      </DialogClose>
+                      <DialogClose asChild>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          onClick={() => {
+                            void handleDeleteBoard()
+                          }}
+                          disabled={deletingBoard}
+                        >
+                          {deletingBoard ? "Excluindo..." : "Excluir"}
+                        </Button>
+                      </DialogClose>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              )}
+
+              <div className="flex items-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEditingBoard(false)}
+                  disabled={savingBoard}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleSaveBoard}
+                  disabled={savingBoard}
+                >
+                  {savingBoard ? "Salvando..." : "Salvar"}
+                </Button>
+              </div>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      )}
     </div>
   )
 }

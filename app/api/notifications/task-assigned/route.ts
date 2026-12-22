@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { slugifyBoardTitle } from "@/lib/kanban"
+import { brandLogoUrl } from "@/lib/server/brand-logo"
 import { sendMail } from "@/lib/server/mailer"
 import { getClientIp, rateLimit } from "@/lib/server/rate-limit"
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin"
@@ -43,8 +44,7 @@ function buildEmailHtml(args: {
     boardTitle,
     boardUrl,
   } = args
-  const logoUrl =
-    "https://ryovcwvpeekcequwbpqn.supabase.co/storage/v1/object/public/Logo.fft/logo.png"
+  const logoUrl = brandLogoUrl()
   const safeUrl = escapeHtml(boardUrl)
   // Email-safe approximation of our "plus pattern" background (no animation in email clients).
   const plusPatternSvg =

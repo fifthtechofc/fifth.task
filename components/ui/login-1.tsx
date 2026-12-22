@@ -23,6 +23,7 @@ import { LoaderOne } from "@/components/ui/unique-loader-components"
 import { httpSignInWithEmail, httpSignUpWithEmail } from "@/lib/auth-http"
 import { registerMyDeviceSession } from "@/lib/device-session"
 import { PREDEFINED_JOB_TITLES } from "@/lib/job-titles"
+import { userFacingError } from "@/lib/server-offline-error"
 import { supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
 
@@ -330,9 +331,7 @@ export default function LoginOne({ mode = "login" }: AuthLayoutProps) {
         setShowPostAuthSplash(true)
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Não foi possível concluir.",
-      )
+      setError(userFacingError(err, "Não foi possível concluir."))
     } finally {
       setLoading(false)
     }

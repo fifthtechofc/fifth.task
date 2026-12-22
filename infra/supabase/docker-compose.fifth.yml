@@ -1,0 +1,68 @@
+# Fifth Tasks overrides for the official self-hosted stack.
+# Scripts always pass this file explicitly. It is not named
+# docker-compose.override.yml because the upstream .gitignore ignores that name.
+
+services:
+  studio:
+    mem_limit: 768m
+    logging: &json-log
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api-gw:
+    mem_limit: 192m
+    logging: *json-log
+    ports: !override
+      - "127.0.0.1:8000:8000"
+
+  auth:
+    mem_limit: 384m
+    logging: *json-log
+
+  rest:
+    mem_limit: 256m
+    logging: *json-log
+
+  realtime:
+    mem_limit: 512m
+    logging: *json-log
+
+  storage:
+    mem_limit: 384m
+    logging: *json-log
+
+  imgproxy:
+    mem_limit: 256m
+    logging: *json-log
+
+  meta:
+    mem_limit: 256m
+    logging: *json-log
+
+  db:
+    mem_limit: 1536m
+    logging: *json-log
+    healthcheck:
+      start_period: 180s
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  # Edge Functions are not used by Fifth Tasks. Opt in with:
+  # docker compose --profile edge-functions up -d functions
+  functions:
+    profiles: ["edge-functions"]
+    mem_limit: 512m
+    logging: *json-log
+
+  # Publishing Postgres is not required for the app. Opt in locally with:
+  # docker compose --profile pooler up -d supavisor
+  # Host ports stay on loopback even then.
+  supavisor:
+    profiles: ["pooler"]
+    logging: *json-log
+    ports: !override
+      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:6543:6543"

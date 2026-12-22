@@ -32,6 +32,25 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!.env.cloud.example
+!.env.selfhosted.example
+
+# backups, dumps and private keys — never commit
+*.backup
+*.backup.gz
+db_cluster-*
+*.storage.zip
+ryovcwvpeekcequwbpqn.storage.zip
+.migration-tmp/
+infra/backups/
+infra/supabase/.env
+infra/cloudflare/*.json
+infra/cloudflare/cert.pem
+infra/cloudflare/config.yml
+infra/cloudflare/logs/
+**/*credentials*.json
+**/*.pem
 
 # vercel
 .vercel

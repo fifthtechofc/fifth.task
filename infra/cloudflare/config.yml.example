@@ -1,0 +1,15 @@
+# Copy to config.yml after `cloudflared tunnel login` and `cloudflared tunnel create fifth-tasks`.
+# config.yml is gitignored when it contains a real tunnel credential path.
+#
+# Expose only the public reverse proxy (Caddy), never Postgres, Studio, or the Docker API.
+# The proxy must forward /auth/v1, /rest/v1, /realtime/v1 and /storage/v1 to 127.0.0.1:8000
+# and every other path to the Next.js app. Do not point this tunnel at port 8000 directly:
+# that port also serves Supabase Studio.
+
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: C:\Users\REPLACE_WITH_USER\.cloudflared\REPLACE_WITH_TUNNEL_UUID.json
+
+ingress:
+  - hostname: tasks.example.com
+    service: http://127.0.0.1:8088
+  - service: http_status:404

@@ -580,31 +580,33 @@ export function TaskCard({
               )}
             </button>
 
-            {allowDelete && <button
-              type="button"
-              draggable={false}
-              onPointerDown={(e) => e.stopPropagation()}
-              onMouseDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation()
-                setOpenDeleteConfirm(true)
-              }}
-              onMouseEnter={() => setIsDeleteHovered(true)}
-              onMouseLeave={() => setIsDeleteHovered(false)}
-              className="rounded-md p-2 transition-all duration-200"
-              style={{
-                backgroundColor: isDeleteHovered
-                  ? "rgba(239, 68, 68, 0.12)"
-                  : "transparent",
-              }}
-              aria-label="Remover tarefa"
-              title="Remover tarefa"
-            >
-              <Trash2
-                className="h-4 w-4 transition-colors duration-200"
-                style={{ color: isDeleteHovered ? "#ef4444" : "#f4f4f5" }}
-              />
-            </button>}
+            {allowDelete && (
+              <button
+                type="button"
+                draggable={false}
+                onPointerDown={(e) => e.stopPropagation()}
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setOpenDeleteConfirm(true)
+                }}
+                onMouseEnter={() => setIsDeleteHovered(true)}
+                onMouseLeave={() => setIsDeleteHovered(false)}
+                className="rounded-md p-2 transition-all duration-200"
+                style={{
+                  backgroundColor: isDeleteHovered
+                    ? "rgba(239, 68, 68, 0.12)"
+                    : "transparent",
+                }}
+                aria-label="Remover tarefa"
+                title="Remover tarefa"
+              >
+                <Trash2
+                  className="h-4 w-4 transition-colors duration-200"
+                  style={{ color: isDeleteHovered ? "#ef4444" : "#f4f4f5" }}
+                />
+              </button>
+            )}
           </div>
         </div>
 
@@ -667,39 +669,41 @@ export function TaskCard({
         </div>
       </div>
 
-      {allowDelete && <Dialog open={openDeleteConfirm} onOpenChange={setOpenDeleteConfirm}>
-        <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
-          <div className="flex items-start gap-4">
-            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10">
-              <AlertTriangle className="h-6 w-6 text-red-400" />
+      {allowDelete && (
+        <Dialog open={openDeleteConfirm} onOpenChange={setOpenDeleteConfirm}>
+          <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
+            <div className="flex items-start gap-4">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10">
+                <AlertTriangle className="h-6 w-6 text-red-400" />
+              </div>
+              <DialogHeader className="flex-1 space-y-2 text-left">
+                <DialogTitle>Excluir tarefa</DialogTitle>
+                <DialogDescription>
+                  Tem certeza que deseja excluir esta tarefa? Essa ação não pode
+                  ser desfeita.
+                </DialogDescription>
+              </DialogHeader>
             </div>
-            <DialogHeader className="flex-1 space-y-2 text-left">
-              <DialogTitle>Excluir tarefa</DialogTitle>
-              <DialogDescription>
-                Tem certeza que deseja excluir esta tarefa? Essa ação não pode
-                ser desfeita.
-              </DialogDescription>
-            </DialogHeader>
-          </div>
-          <DialogFooter className="mt-4">
-            <DialogClose asChild>
-              <Button type="button" variant="outline">
-                Cancelar
+            <DialogFooter className="mt-4">
+              <DialogClose asChild>
+                <Button type="button" variant="outline">
+                  Cancelar
+                </Button>
+              </DialogClose>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  setOpenDeleteConfirm(false)
+                  onRemove()
+                }}
+              >
+                Excluir
               </Button>
-            </DialogClose>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() => {
-                setOpenDeleteConfirm(false)
-                onRemove()
-              }}
-            >
-              Excluir
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>}
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
 
       <Dialog open={openDetails} onOpenChange={setOpenDetails}>
         <DialogContent className="max-w-[calc(100%-2rem)] overflow-hidden border border-white/10 bg-black/90 p-6 text-white backdrop-blur-xl sm:max-w-lg">

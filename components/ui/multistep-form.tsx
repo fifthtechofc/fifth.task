@@ -25,15 +25,11 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
 import {
-  createBoard,
-  createBoardColumn,
-  updateBoard,
-} from "@/lib/kanban"
-import {
+  type BoardVisibility,
   getAccessContext,
   isTeamAdmin,
-  type BoardVisibility,
 } from "@/lib/access-control"
+import { createBoard, createBoardColumn, updateBoard } from "@/lib/kanban"
 import { rpcNotifyBoardCreated } from "@/lib/kanban-notifications-rpc"
 import { supabase } from "@/lib/supabase"
 import { fetchTeams, type Team } from "@/lib/teams"

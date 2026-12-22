@@ -1,0 +1,14 @@
+# Local reverse proxy for a future named Cloudflare Tunnel.
+# Point the tunnel at 127.0.0.1:8088, not at 127.0.0.1:8000.
+# Port 8000 also serves Supabase Studio.
+
+:8088 {
+	bind 127.0.0.1
+	@supabase path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /graphql/v1/*
+	handle @supabase {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}

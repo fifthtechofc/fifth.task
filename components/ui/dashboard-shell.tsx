@@ -2,8 +2,8 @@
 
 import * as React from "react"
 import { Toaster } from "sonner"
-import { NotificationsPopover } from "@/components/notifications/notifications-popover"
 import { AdminRequestsPopover } from "@/components/admin-requests-popover"
+import { NotificationsPopover } from "@/components/notifications/notifications-popover"
 import { PresenceHeartbeat } from "@/components/presence-heartbeat"
 import { ReleaseAnnouncementDialog } from "@/components/release-announcement-dialog"
 import { SystemUpdatesPopover } from "@/components/system-updates-popover"

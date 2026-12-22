@@ -57,9 +57,7 @@ export async function fetchBoards(): Promise<BoardRow[]> {
     if (error) throw new Error(error.message)
     return (data ?? []) as BoardRow[]
   } catch {
-    const { data, error } = await supabase
-      .from("boards")
-      .select(BOARD_SELECT)
+    const { data, error } = await supabase.from("boards").select(BOARD_SELECT)
 
     if (error) throw new Error(error.message)
     return (data ?? []) as BoardRow[]

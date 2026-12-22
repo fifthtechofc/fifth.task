@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { slugifyBoardTitle } from "@/lib/kanban"
+import { brandLogoUrl } from "@/lib/server/brand-logo"
 import { sendMail } from "@/lib/server/mailer"
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin"
 
@@ -129,8 +130,7 @@ function buildReminderHtml(args: {
     dueAtLabel,
     intro,
   } = args
-  const logoUrl =
-    "https://ryovcwvpeekcequwbpqn.supabase.co/storage/v1/object/public/Logo.fft/logo.png"
+  const logoUrl = brandLogoUrl()
   const safeUrl = escapeHtml(boardUrl)
 
   return `

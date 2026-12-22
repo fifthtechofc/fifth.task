@@ -1,0 +1,7 @@
+source=https://github.com/supabase/supabase
+path=docker/
+commit=6a78da9
+copied=2026-12-21
+postgres_image=supabase/postgres:17.6.1.136
+cloud_backup_postgres=17.6
+notes=Snapshot of the official Docker distribution. The documented tag at copy time was self-hosted/v0.8.7. This commit was used because it already defaults to PostgreSQL 17, the same major version as the Cloud backup.

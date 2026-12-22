@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js"
+import { fetchSupabase } from "@/lib/server-offline-error"
 
 export function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -17,5 +18,6 @@ export function getSupabaseAdmin() {
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
+    global: { fetch: fetchSupabase },
   })
 }

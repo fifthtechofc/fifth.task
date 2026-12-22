@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server"
 import { getClientIp, rateLimit } from "@/lib/server/rate-limit"
+import {
+  isServerOfflineError,
+  SERVER_OFFLINE_MESSAGE,
+} from "@/lib/server-offline-error"
 import { supabase } from "@/lib/supabase"
 
 export async function POST(req: Request) {
@@ -28,28 +32,42 @@ export async function POST(req: Request) {
     )
   }
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  })
-  if (error) {
-    return NextResponse.json(
-      { ok: false, error: error.message },
-      { status: 401 },
-    )
-  }
-
-  // best-effort audit (doesn't fail request)
   try {
-    await supabase.rpc("log_audit_event", {
-      p_action: "auth.login",
-      p_metadata: { method: "password", source: "api" },
-      p_ip: ip,
-      p_user_agent: req.headers.get("user-agent") ?? null,
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
     })
-  } catch {
-    // ignore
-  }
+    if (error) {
+      const offline = isServerOfflineError(error)
+      return NextResponse.json(
+        {
+          ok: false,
+          error: offline ? SERVER_OFFLINE_MESSAGE : error.message,
+        },
+        { status: offline ? 503 : 401 },
+      )
+    }
 
-  return NextResponse.json({ ok: true, data })
+    // best-effort audit (doesn't fail request)
+    try {
+      await supabase.rpc("log_audit_event", {
+        p_action: "auth.login",
+        p_metadata: { method: "password", source: "api" },
+        p_ip: ip,
+        p_user_agent: req.headers.get("user-agent") ?? null,
+      })
+    } catch {
+      // ignore
+    }
+
+    return NextResponse.json({ ok: true, data })
+  } catch (error) {
+    if (isServerOfflineError(error)) {
+      return NextResponse.json(
+        { ok: false, error: SERVER_OFFLINE_MESSAGE },
+        { status: 503 },
+      )
+    }
+    throw error
+  }
 }

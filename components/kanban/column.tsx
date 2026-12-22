@@ -260,81 +260,81 @@ export function Column({
 
         {allowManageBoard && (
           <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onMouseEnter={() => setIsEditHovered(true)}
-            onMouseLeave={() => setIsEditHovered(false)}
-            onClick={() => onEditColumn(column)}
-            className="rounded-md p-2 transition-all duration-200"
-            style={{
-              backgroundColor: isEditHovered
-                ? "rgba(59, 130, 246, 0.12)"
-                : "transparent",
-            }}
-            aria-label="Editar coluna"
-          >
-            <Pencil
-              className="h-4 w-4 transition-colors duration-200"
-              style={{ color: isEditHovered ? "#60a5fa" : "#f4f4f5" }}
-            />
-          </button>
+            <button
+              type="button"
+              onMouseEnter={() => setIsEditHovered(true)}
+              onMouseLeave={() => setIsEditHovered(false)}
+              onClick={() => onEditColumn(column)}
+              className="rounded-md p-2 transition-all duration-200"
+              style={{
+                backgroundColor: isEditHovered
+                  ? "rgba(59, 130, 246, 0.12)"
+                  : "transparent",
+              }}
+              aria-label="Editar coluna"
+            >
+              <Pencil
+                className="h-4 w-4 transition-colors duration-200"
+                style={{ color: isEditHovered ? "#60a5fa" : "#f4f4f5" }}
+              />
+            </button>
 
-          <Dialog>
-            <DialogTrigger asChild>
-              <button
-                type="button"
-                onMouseEnter={() => setIsDeleteHovered(true)}
-                onMouseLeave={() => setIsDeleteHovered(false)}
-                className="rounded-md p-2 transition-all duration-200"
-                style={{
-                  backgroundColor: isDeleteHovered
-                    ? "rgba(239, 68, 68, 0.12)"
-                    : "transparent",
-                }}
-                aria-label="Remover coluna"
-                title="Remover coluna"
-              >
-                <Trash2
-                  className="h-4 w-4 transition-colors duration-200"
-                  style={{ color: isDeleteHovered ? "#ef4444" : "#f4f4f5" }}
-                />
-              </button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-lg">
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10">
-                  <AlertTriangle className="h-6 w-6 text-red-400" />
-              </div>
-                <DialogHeader className="flex-1 space-y-2 text-left">
-                  <DialogTitle>Excluir coluna</DialogTitle>
-                  <DialogDescription>
-                    Tem certeza que deseja excluir esta coluna? Todas as tarefas
-                    dentro dela serão removidas. Essa ação não pode ser
-                    desfeita.
-                  </DialogDescription>
-                </DialogHeader>
-              </div>
-              <DialogFooter className="mt-4">
-                <DialogClose asChild>
-                  <button
-                    type="button"
-                    className="inline-flex items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
-                  >
-                    Cancelar
-                  </button>
-                </DialogClose>
-                <DialogClose asChild>
-                  <button
-                    type="button"
-                    onClick={() => onRemoveColumn(column.id)}
-                    className="inline-flex items-center justify-center rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"
-                  >
-                    Excluir
-                  </button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+            <Dialog>
+              <DialogTrigger asChild>
+                <button
+                  type="button"
+                  onMouseEnter={() => setIsDeleteHovered(true)}
+                  onMouseLeave={() => setIsDeleteHovered(false)}
+                  className="rounded-md p-2 transition-all duration-200"
+                  style={{
+                    backgroundColor: isDeleteHovered
+                      ? "rgba(239, 68, 68, 0.12)"
+                      : "transparent",
+                  }}
+                  aria-label="Remover coluna"
+                  title="Remover coluna"
+                >
+                  <Trash2
+                    className="h-4 w-4 transition-colors duration-200"
+                    style={{ color: isDeleteHovered ? "#ef4444" : "#f4f4f5" }}
+                  />
+                </button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-lg">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10">
+                    <AlertTriangle className="h-6 w-6 text-red-400" />
+                  </div>
+                  <DialogHeader className="flex-1 space-y-2 text-left">
+                    <DialogTitle>Excluir coluna</DialogTitle>
+                    <DialogDescription>
+                      Tem certeza que deseja excluir esta coluna? Todas as
+                      tarefas dentro dela serão removidas. Essa ação não pode
+                      ser desfeita.
+                    </DialogDescription>
+                  </DialogHeader>
+                </div>
+                <DialogFooter className="mt-4">
+                  <DialogClose asChild>
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                    >
+                      Cancelar
+                    </button>
+                  </DialogClose>
+                  <DialogClose asChild>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveColumn(column.id)}
+                      className="inline-flex items-center justify-center rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      Excluir
+                    </button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         )}
       </div>

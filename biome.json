@@ -14,19 +14,27 @@
       "!out",
       "!build",
       "!next-env.d.ts",
-      "!pnpm-lock.yaml"
+      "!pnpm-lock.yaml",
+      "!infra/supabase"
     ]
   },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
-    "indentWidth": 2
+    "indentWidth": 2,
+    "lineEnding": "auto"
   },
   "javascript": {
     "formatter": {
       "quoteStyle": "double",
       "semicolons": "asNeeded",
-      "trailingCommas": "all"
+      "trailingCommas": "all",
+      "lineEnding": "auto"
+    }
+  },
+  "json": {
+    "formatter": {
+      "lineEnding": "auto"
     }
   },
   "css": {

@@ -1312,30 +1312,34 @@ export function Board({
         )}
       >
         <div className="flex min-h-[calc(100dvh-11rem)] w-full flex-col rounded-2xl border border-border/40 bg-background px-3 py-4 shadow-sm sm:px-4 sm:py-6 lg:h-[calc(100vh-3rem)] lg:rounded-3xl">
-          {allowManageBoard && <EditColumnModal
-            open={editingColumnId !== null}
-            onOpenChange={handleCloseEditColumnModal}
-            title={columnTitleDraft}
-            color={columnColorDraft}
-            onTitleChange={setColumnTitleDraft}
-            onColorChange={setColumnColorDraft}
-            onSave={() => void handleSubmitColumn()}
-          />}
-          {error && <p className="mb-3 text-sm text-red-400">{error}</p>}
-          <div className="flex flex-1 items-center justify-center">
-            {allowManageBoard ? <AddColumnForm
-              isOpen={isAddingColumn}
+          {allowManageBoard && (
+            <EditColumnModal
+              open={editingColumnId !== null}
+              onOpenChange={handleCloseEditColumnModal}
               title={columnTitleDraft}
               color={columnColorDraft}
-              compact={false}
-              heading="Nova coluna"
-              submitLabel="Criar coluna"
               onTitleChange={setColumnTitleDraft}
               onColorChange={setColumnColorDraft}
-              onOpen={handleOpenAddColumn}
-              onCancel={resetColumnForm}
-              onSubmit={handleSubmitColumn}
-            /> : (
+              onSave={() => void handleSubmitColumn()}
+            />
+          )}
+          {error && <p className="mb-3 text-sm text-red-400">{error}</p>}
+          <div className="flex flex-1 items-center justify-center">
+            {allowManageBoard ? (
+              <AddColumnForm
+                isOpen={isAddingColumn}
+                title={columnTitleDraft}
+                color={columnColorDraft}
+                compact={false}
+                heading="Nova coluna"
+                submitLabel="Criar coluna"
+                onTitleChange={setColumnTitleDraft}
+                onColorChange={setColumnColorDraft}
+                onOpen={handleOpenAddColumn}
+                onCancel={resetColumnForm}
+                onSubmit={handleSubmitColumn}
+              />
+            ) : (
               <p className="text-sm text-muted-foreground">
                 Este board ainda não possui colunas.
               </p>
@@ -1353,22 +1357,24 @@ export function Board({
         className,
       )}
     >
-      {allowManageBoard && <EditColumnModal
-        open={editingColumnId !== null}
-        onOpenChange={handleCloseEditColumnModal}
-        title={columnTitleDraft}
-        color={columnColorDraft}
-        onTitleChange={setColumnTitleDraft}
-        onColorChange={setColumnColorDraft}
-        onSave={() => void handleSubmitColumn()}
-        onDelete={
-          editingColumnId
-            ? () => {
-                void handleRemoveColumn(editingColumnId)
-              }
-            : undefined
-        }
-      />}
+      {allowManageBoard && (
+        <EditColumnModal
+          open={editingColumnId !== null}
+          onOpenChange={handleCloseEditColumnModal}
+          title={columnTitleDraft}
+          color={columnColorDraft}
+          onTitleChange={setColumnTitleDraft}
+          onColorChange={setColumnColorDraft}
+          onSave={() => void handleSubmitColumn()}
+          onDelete={
+            editingColumnId
+              ? () => {
+                  void handleRemoveColumn(editingColumnId)
+                }
+              : undefined
+          }
+        />
+      )}
 
       {error && (
         <div className="mb-3 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-200">
@@ -1482,19 +1488,21 @@ export function Board({
               )
             })}
 
-            {allowManageBoard && <AddColumnForm
-              isOpen={isAddingColumn}
-              title={columnTitleDraft}
-              color={columnColorDraft}
-              compact
-              heading="Nova coluna"
-              submitLabel="Criar coluna"
-              onTitleChange={setColumnTitleDraft}
-              onColorChange={setColumnColorDraft}
-              onOpen={handleOpenAddColumn}
-              onCancel={resetColumnForm}
-              onSubmit={handleSubmitColumn}
-            />}
+            {allowManageBoard && (
+              <AddColumnForm
+                isOpen={isAddingColumn}
+                title={columnTitleDraft}
+                color={columnColorDraft}
+                compact
+                heading="Nova coluna"
+                submitLabel="Criar coluna"
+                onTitleChange={setColumnTitleDraft}
+                onColorChange={setColumnColorDraft}
+                onOpen={handleOpenAddColumn}
+                onCancel={resetColumnForm}
+                onSubmit={handleSubmitColumn}
+              />
+            )}
           </div>
         </HorizontalScroll>
       </GlowCard>
